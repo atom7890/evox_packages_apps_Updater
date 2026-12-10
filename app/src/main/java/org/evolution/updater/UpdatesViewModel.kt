@@ -123,7 +123,8 @@ class UpdatesViewModel(
 
     private fun loadChangelog(updates: List<Update>) {
         // Updates are sorted newest first, so this is the update the screen offers.
-        val update = updates.firstOrNull { it.isAvailableOnline } ?: return
+        // Rows read back from the DB never have isAvailableOnline set, so don't filter on it.
+        val update = updates.firstOrNull { it.downloadId != Update.LOCAL_ID } ?: return
         val state = _uiState.value
         if (state.changelogUpdateId == update.downloadId &&
             (changelogJob?.isActive == true || state.changelogState is ChangelogState.Loaded)
