@@ -72,11 +72,15 @@ class ChangelogRepository(private val context: Context) {
             if (contentLength > MAX_RESPONSE_BYTES) {
                 throw IOException("Changelog response is too large: $contentLength bytes")
             }
-            val bytes = body.source().readByteArray(MAX_RESPONSE_BYTES + 1)
-            if (bytes.size > MAX_RESPONSE_BYTES) {
+            // readByteArray(n) throws EOFException when the body is shorter than n bytes, so
+            // buffer up to the limit + 1 with request() (it just returns false on a short body)
+            // and then read what is there.
+            val source = body.source()
+            source.request(MAX_RESPONSE_BYTES + 1)
+            if (source.buffer.size > MAX_RESPONSE_BYTES) {
                 throw IOException("Changelog response exceeds $MAX_RESPONSE_BYTES bytes")
             }
-            bytes.decodeToString()
+            source.readByteArray().decodeToString()
         }
     }
 
